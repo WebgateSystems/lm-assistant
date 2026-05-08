@@ -1,0 +1,3 @@
+secret_key_base: 'rails-secret-here'
+ai_model: 'gpt-5-mini'
+ai_temperature: 0.2

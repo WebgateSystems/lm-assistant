@@ -1,0 +1,4 @@
+en:
+  errors:
+    reply: 
+      request: 'Something went wrong while generating a response.'

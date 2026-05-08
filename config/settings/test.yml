@@ -1,0 +1,3 @@
+db:
+  name: lmassistant_test
+secret_key_base: '2539e08e2f93e325598983b702ad84987e4688133846f67f948fdf316263789580adbab2044da19cf32baded463f2b313a7e8b9a1efaae4492429707b4adaa1b'

@@ -1,0 +1,352 @@
+---
+openapi: 3.0.3
+info:
+  title: LibreMedia Assistant API
+  version: v1
+  description: AI microservice for LibreMedia translations, transcript articles, comment
+    moderation, and extensible editorial tasks.
+paths:
+  "/api/v1/access_tokens":
+    get:
+      summary: index access tokens
+      tags:
+      - AccessToken
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Client token
+        schema:
+          type: string
+      responses:
+        '200':
+          description: index priority
+        '401':
+          description: not aurhorized
+    post:
+      summary: Create access token
+      tags:
+      - AccessToken
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Client token
+        schema:
+          type: string
+      responses:
+        '201':
+          description: access token created
+        '401':
+          description: not aurhorized
+  "/api/v1/access_tokens/{id}":
+    parameters:
+    - in: header
+      name: Authorization
+      required: true
+      description: Client token
+      schema:
+        type: string
+    delete:
+      summary: delete access_token
+      tags:
+      - AccessToken
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: delete access token
+        '401':
+          description: un authorized
+        '403':
+          description: forbidden
+        '404':
+          description: not found
+    put:
+      summary: update access token
+      tags:
+      - AccessToken
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: update access token
+        '403':
+          description: forbidden
+        '401':
+          description: un authorized
+        '422':
+          description: unprocessed entity
+        '404':
+          description: not found
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                access_token:
+                  type: object
+                  properties:
+                    aactive:
+                      type: boolean
+              required:
+              - active
+  "/api/v1/assistant/translations":
+    post:
+      summary: translate editorial content
+      tags:
+      - Assistant
+      security:
+      - bearer_auth: []
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Bearer access token
+        schema:
+          type: string
+      responses:
+        '200':
+          description: translations generated
+        '422':
+          description: invalid translation request
+        '401':
+          description: not authorized
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - translation
+              properties:
+                translation:
+                  type: object
+                  required:
+                  - source_locale
+                  - target_locales
+                  - content
+                  properties:
+                    source_locale:
+                      type: string
+                      example: en
+                    target_locales:
+                      type: array
+                      items:
+                        type: string
+                      example:
+                      - pl
+                      - uk
+                    content_format:
+                      type: string
+                      enum:
+                      - markdown
+                      - html
+                      example: markdown
+                    content:
+                      type: object
+                      example:
+                        title: Hello
+                        content_source: Article body
+                    author_style:
+                      type: object
+                    metadata:
+                      type: object
+                    options:
+                      type: object
+  "/api/v1/assistant/transcripts/articles":
+    post:
+      summary: create article draft from transcript
+      tags:
+      - Assistant
+      security:
+      - bearer_auth: []
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Bearer access token
+        schema:
+          type: string
+      responses:
+        '200':
+          description: article generated
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - transcript_article
+              properties:
+                transcript_article:
+                  type: object
+                  required:
+                  - source_locale
+                  - transcript
+                  properties:
+                    source_locale:
+                      type: string
+                      example: uk
+                    transcript:
+                      type: string
+                    transcript_format:
+                      type: string
+                      enum:
+                      - text
+                      - vtt
+                      - srt
+                    content_format:
+                      type: string
+                      enum:
+                      - markdown
+                      - html
+                    video:
+                      type: object
+                    author_style:
+                      type: object
+                    metadata:
+                      type: object
+                    options:
+                      type: object
+  "/api/v1/assistant/comments/moderations":
+    post:
+      summary: moderate a comment
+      tags:
+      - Assistant
+      security:
+      - bearer_auth: []
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Bearer access token
+        schema:
+          type: string
+      responses:
+        '200':
+          description: comment classified
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - comment_moderation
+              properties:
+                comment_moderation:
+                  type: object
+                  required:
+                  - locale
+                  - comment
+                  properties:
+                    locale:
+                      type: string
+                      example: pl
+                    comment:
+                      type: object
+                      example:
+                        content: Great article
+                        author_name: Reader
+                    commentable:
+                      type: object
+                    context:
+                      type: object
+                    metadata:
+                      type: object
+  "/api/v1/assistant/tasks":
+    post:
+      summary: run an extensible editorial task
+      tags:
+      - Assistant
+      security:
+      - bearer_auth: []
+      parameters:
+      - in: header
+        name: Authorization
+        required: true
+        description: Bearer access token
+        schema:
+          type: string
+      responses:
+        '200':
+          description: task completed
+        '422':
+          description: unsupported task type
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - task
+              properties:
+                task:
+                  type: object
+                  required:
+                  - task_type
+                  - input
+                  properties:
+                    task_type:
+                      type: string
+                      enum:
+                      - editorial_suggestions
+                      - seo_metadata
+                      - content_summary
+                      - tag_suggestions
+                    locale:
+                      type: string
+                      example: en
+                    input:
+                      type: object
+                    constraints:
+                      type: object
+                    response_schema:
+                      type: object
+                    metadata:
+                      type: object
+  "/api/v1/session":
+    post:
+      summary: Creates a session
+      tags:
+      - Session
+      parameters: []
+      responses:
+        '201':
+          description: session create
+        '422':
+          description: unprocessabled entity
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                user:
+                  type: object
+                  properties:
+                    email:
+                      type: string
+                    password:
+                      type: string
+              required:
+              - email
+              - password
+components:
+  securitySchemes:
+    bearer_auth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: assistant.libremedia.org

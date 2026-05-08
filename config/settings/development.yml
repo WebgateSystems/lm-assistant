@@ -1,0 +1,3 @@
+db:
+  name: lmassistant_development
+secret_key_base: 'f8b4a6d4e18e953416fd5a250a143e1d55ac942d7bf18064170629e30f082c0436b13437be635d9b1ff0ec9a462995b3a61dcb8330b9871aa188ff0a4f32140c'

@@ -1,0 +1,66 @@
+name: "Ruby on Rails CI"
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:12
+        ports:
+          - "5432:5432"
+        env:
+          POSTGRES_DB: rails_test
+          POSTGRES_USER: rails
+          POSTGRES_PASSWORD: password
+    env:
+      SECRET_KEY_BASE: 5efa44e98a8be9dcdf6e56c88e7bc1ed3a8fb2a6c3cbf12806d098137799216263ff68847eaf65d43e5274997f39da87ffa5f247de814afe16bc819bf46b77c7
+      RAILS_ENV: test
+      DATABASE_URL: "postgres://rails:password@localhost:5432/rails_test"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Ruby and gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Wait for PostgreSQL to be ready
+        run: |
+          for i in {1..10}; do
+            pg_isready -h localhost -p 5432 -U rails && break
+            echo "Waiting for PostgreSQL..."
+            sleep 2
+          done
+
+      - name: Enable pgcrypto extension
+        run: |
+          export PGPASSWORD=password
+          psql -h localhost -U rails -d rails_test -c "CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+
+      - name: Set up database schema
+        run: bin/rails db:schema:load
+
+      - name: Run rspec tests
+        run: bundle exec rspec
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Ruby and gems
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Lint Fasterer
+        run: bundle exec fasterer
+
+      - name: Lint Rubocop
+        run: bundle exec rubocop
